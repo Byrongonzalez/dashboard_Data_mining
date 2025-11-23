@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Datos</title>
+
+    <!-- Bootstrap CSS -->
+    <link 
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+        .card {
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+        iframe {
+            border: none;
+            border-radius: 10px;
+        }
+        .grafico-descripcion {
+            margin-top: 8px;
+            color: #444;
+            font-size: 0.9rem;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container py-4">
+
+    <h1 class="text-center mb-4">Dashboard de Análisis de Datos</h1>
+
+    <!-- FORMULARIO -->
+    <div class="card p-4 mb-4">
+        <form action="/procesar" method="POST" enctype="multipart/form-data">
+            <label class="form-label">Sube tu archivo Excel (.xlsx):</label>
+            <input type="file" class="form-control" name="archivo" required>
+            <button class="btn btn-primary mt-3 w-100">Procesar Archivo</button>
+        </form>
+    </div>
+
+    {% if procesado %}
+
+        <!-- BOTÓN DE DESCARGA -->
+        <div class="text-center mb-4">
+            <a href="/descargar" class="btn btn-success btn-lg">
+                Descargar Dataset Limpio
+            </a>
+        </div>
+
+        <h2 class="mb-3">Resultados</h2>
+
+        <!-- TARJETAS DE GRAFICOS -->
+        <div class="row">
+            {% for nombre, ruta in graficos.items() %}
+            <div class="col-12 col-md-6 col-lg-6">
+                <div class="card p-3">
+
+                    <h4 class="text-center">{{ nombre | capitalize }}</h4>
+
+                    <iframe 
+                        src="{{ ruta }}" 
+                        width="100%" 
+                        height="450px">
+                    </iframe>
+
+                    <!-- DESCRIPCIÓN -->
+                    <p class="grafico-descripcion">
+                        {% if nombre == 'asesor' %}
+                            Distribución de los leads captados por cada asesor.
+                        {% elif nombre == 'paises' %}
+                            Países desde donde se registraron los usuarios.
+                        {% elif nombre == 'ciudades' %}
+                            Ciudades principales registradas en la campaña.
+                        {% elif nombre == 'cantones' %}
+                            Distribución por cantones detectados.
+                        {% elif nombre == 'parroquias' %}
+                            Distribución por parroquias asociadas a los registros.
+                        {% elif nombre == 'medio' %}
+                            Medios por los cuales los usuarios llegaron a la campaña.
+                        {% elif nombre == 'genero' %}
+                            Análisis de género inferido de los registros.
+                        {% elif nombre == 'mes' %}
+                            Cantidad de registros por mes del año.
+                        {% elif nombre == 'dia' %}
+                            Días de la semana con mayor actividad.
+                        {% elif nombre == 'hora' %}
+                            Horas del día donde se generaron más registros.
+                        {% else %}
+                            Gráfico correspondiente a {{ nombre }}.
+                        {% endif %}
+                    </p>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
